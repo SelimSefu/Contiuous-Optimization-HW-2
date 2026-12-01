@@ -1,0 +1,8 @@
+# Supplied course PDFs live at the workspace root.
+/*.pdf
+
+# Generated LaTeX and Python build files.
+*.aux
+*.log
+__pycache__/
+*.pyc

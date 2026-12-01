@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{../results/}{results/}}
+
+\title{HW 2 report}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\noindent\textbf{Question 1.}
+
+Let
+\[
+M=\begin{bmatrix}I_2&I_2\\0_2&I_2\end{bmatrix},
+\qquad
+B=\begin{bmatrix}0_2\\I_2\end{bmatrix}.
+\]
+Ignoring noise when predicting, the dynamics give
+\[
+z_{t+k}=M^kz_t+\sum_{j=0}^{k-1}M^{k-1-j}Bu_{t+j},
+\qquad k=1,\ldots,T.
+\]
+Stacking the states $z_{t+1},\ldots,z_{t+T}$ and controls
+$u_t,\ldots,u_{t+T-1}$ therefore gives $z=Au+Cz_t$, where
+\[
+C=\begin{bmatrix}M\\M^2\\\vdots\\M^T\end{bmatrix}
+\in\mathbb{R}^{4T\times4},
+\qquad
+A=\begin{bmatrix}
+B&0&\cdots&0\\
+MB&B&\ddots&\vdots\\
+\vdots&\ddots&\ddots&0\\
+M^{T-1}B&M^{T-2}B&\cdots&B
+\end{bmatrix}
+\in\mathbb{R}^{4T\times2T}.
+\]
+Each block of $A$ has size $4\times2$. The code in \texttt{code/main.py}
+constructs these matrices for every $T\geq1$; see the function
+\texttt{prediction\_matrices(T)}.
+
+\noindent\textbf{Question 2.}
+
+For any $T\geq 1$, Question 1 gives $z=Au+Cz_t$, so
+\[
+    f(u)=\frac12\|Au+Cz_t\|^2.
+\]
+We first check that $A$ has full column rank. Suppose $Au=0$. The first
+block row of $A$ gives $Bu_t=0$. Since
+$B=\begin{bmatrix}0_2\\I_2\end{bmatrix}$, this implies $u_t=0$.
+The second block row then gives $Bu_{t+1}=0$, so $u_{t+1}=0$ as well.
+Repeating the argument for each row shows that every control is zero.
+Thus $Au=0$ only when $u=0$, which means that $A$ has full column rank.
+
+Now
+\[
+    \nabla f(u)=A^\top(Au+Cz_t),\qquad \nabla^2f(u)=A^\top A.
+\]
+For every $w\neq 0$, we have
+\[
+    w^\top A^\top Aw=\|Aw\|^2>0.
+\]
+Hence $A^\top A$ is positive definite. Its smallest eigenvalue $\mu$ is
+positive, so $\nabla^2f(u)\succeq\mu I$. By Theorem 4.25 of the lecture
+notes, $f$ is strongly convex. By Theorem 4.28 of the lecture notes,
+it has exactly one global minimizer.
+
+To compute the minimizer, set the gradient to zero and solve
+\[
+    A^\top A u^\star=-A^\top C z_t.
+\]
+Since $A^\top A$ is positive definite, a direct linear-system solver
+gives the unique answer. This is also equivalent to one step of Newton's
+method (Algorithm 5.1 of the lecture notes): $f$ is quadratic, so its
+quadratic model is exact and the Newton step reaches $u^\star$ immediately.
+
+\medskip
+\noindent\textbf{Question 3.}
+
+The function \texttt{mpcfree(z\_current, T)} in \texttt{code/main.py}
+computes the unique optimal control sequence using a least-squares solver
+and returns its first two entries, $u_t\in\mathbb{R}^2$. The rest of the
+sequence is discarded, since the controller solves a new problem after
+observing the next state.
+
+\medskip
+\noindent\textbf{Question 4.}
+
+We simulate 200 steps from $z_0=(1,0,0,0.25)$ with $T=10$ and
+$\sigma=0.01$. At each step we compute $u_t=\texttt{mpcfree}(z_t,T)$,
+then generate fresh independent $e_t\sim\mathcal N(0,I_4)$ and update
+$z_{t+1}=Mz_t+Bu_t+\sigma e_t$. The code uses random seed 329 so the
+simulation can be reproduced.
+
+Figure~\ref{fig:free} shows the path to the origin, the full state norm,
+both velocity components, and the applied controls. The path shows where
+the robot goes; the norm and velocities show whether it approaches the
+origin and comes to rest. The control plot shows the effort required.
+
+The robot moves close to the origin within a few steps. It does not stay
+exactly there, because fresh noise enters the state at every step. In this
+run, the mean value of $\|z_t\|$ over $t=100,\ldots,200$ is $0.0285$.
+The largest absolute control component is $0.618$, much larger than
+the later bound $u_{\max}=0.01$. This illustrates why the unconstrained
+controller may be unrealistic even when it keeps the robot near the goal.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.94\textwidth]{mpcfree_simulation.png}
+    \caption{Unconstrained MPC simulation over 200 time steps.}
+    \label{fig:free}
+\end{figure}
+
+\end{document}
