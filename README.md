@@ -4,9 +4,7 @@ This repository contains our group submission for the continuous optimization ho
 
 ## Group members
 
-Please replace the entry below with the names and e-mail addresses of all group members before submitting:
-
-- **[Member name]** — [member e-mail]
+This work was prepared by Edward Torac Toma, Kerim Tuncelli, and Selim-Halil Cadir.
 
 ## Repository layout
 
