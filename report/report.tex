@@ -115,51 +115,54 @@ controller may be unrealistic even when it keeps the robot near the goal.
     \caption{Unconstrained MPC simulation over 200 time steps.}
     \label{fig:free}
 \end{figure}
-\clearpage
+
+\medskip
 \noindent\textbf{Question 5.}
 
 Let $a=u_{\max}=0.01$, $n=2T$ and $S=[-a,a]^n$.
 We consider the constrained problem
 \[
-    \min_{u\in S}f(u)
-    =\min_{u\in S}\frac12\|Au+Cz_t\|^2.
+    \min_{u\in S}\frac12\|Au+Cz_t\|^2.
 \]
 Since $S$ is nonempty, closed and convex, and $f$ is
 strongly convex by Question 2, Theorem 9.16 of the
 lecture notes guarantees a unique global minimizer.
 
-We write the constraints as
+We express the constraints as
 \[
     g_i^+(u)=u_i-a\leq0,\qquad
     g_i^-(u)=-u_i-a\leq0,
     \qquad i=1,\ldots,n.
 \]
-With corresponding multipliers $\lambda^+,\lambda^-\in\mathbb R^n$,
-the Lagrangian is
+With corresponding multipliers
+$\lambda^+,\lambda^-\in\mathbb R^n$, the Lagrangian is
 \[
+\begin{aligned}
     \mathcal L(u,\lambda^+,\lambda^-)
-    =f(u)+(\lambda^+)^\top(u-a\mathbf 1)
-    +(\lambda^-)^\top(-u-a\mathbf 1).
+    ={}&f(u)+(\lambda^+)^\top(u-a\mathbf1)\\
+    &+(\lambda^-)^\top(-u-a\mathbf1).
+\end{aligned}
 \]
 The KKT conditions (Definition 8.22) are
 \begin{align*}
-    -a\mathbf 1\leq u^\star\leq a\mathbf 1,\quad
-        &\lambda^+,\lambda^-\geq0,\\
+    -a\mathbf1\leq u^\star&\leq a\mathbf1,\\
+    \lambda^+,\lambda^-&\geq0,\\
     A^\top(Au^\star+Cz_t)+\lambda^+-\lambda^-&=0,\\
-    \lambda_i^+(u_i^\star-a)=0,\quad
-    \lambda_i^-(-u_i^\star-a)&=0,\quad i=1,\ldots,n.
+    \lambda_i^+(u_i^\star-a)&=0,\\
+    \lambda_i^-(-u_i^\star-a)&=0,
 \end{align*}
-These are primal and dual feasibility, stationarity of
-the Lagrangian and complementary slackness.
+where the last two equations hold for every $i=1,\ldots,n$.
+These correspond to primal feasibility, dual feasibility,
+stationarity of the Lagrangian and complementary slackness.
 
-Since all constraints are affine, the constraint qualification
-$T_uS=F_uS$ holds everywhere on $S$ by Theorem 8.15.
-Moreover, since $f$ and $S$ are convex, Theorem 9.2
-establishes the equivalence between global minimizers,
-local minimizers and stationary points. By Corollary 9.34,
-the KKT conditions are necessary and sufficient for global
-optimality. Hence all four notions are equivalent and
-characterize the same unique minimizer.
+Since all constraints are affine, Theorem 8.15 guarantees
+that the constraint qualification $T_uS=F_uS$ holds at every
+feasible point. Moreover, since $f$ and $S$ are convex,
+Theorem 9.2 establishes the equivalence between global
+minimizers, local minimizers and stationary points.
+By Corollary 9.34, the KKT conditions are necessary and
+sufficient for global optimality. Hence all four notions
+are equivalent and characterize the same unique minimizer.
 
 \medskip
 \noindent\textbf{Question 6.}
@@ -169,56 +172,62 @@ Define
     H=A^\top A,\qquad q=A^\top Cz_t,\qquad
     c=\frac12\|Cz_t\|^2.
 \]
-With $r=q+\lambda^+-\lambda^-$, the Lagrangian becomes
+Then $f(u)=\frac12u^\top Hu+q^\top u+c$.
+Writing $r=q+\lambda^+-\lambda^-$, the Lagrangian becomes
 \[
     \mathcal L(u,\lambda^+,\lambda^-)
     =\frac12u^\top Hu+r^\top u+c
-    -a\mathbf 1^\top(\lambda^++\lambda^-).
+    -a\mathbf1^\top(\lambda^++\lambda^-).
 \]
-The dual function is
-$\mathcal L_D(\lambda^+,\lambda^-)
-=\inf_{u\in\mathbb R^n}\mathcal L(u,\lambda^+,\lambda^-)$.
+The dual function is defined by
+\[
+    \mathcal L_D(\lambda^+,\lambda^-)
+    =\inf_{u\in\mathbb R^n}
+    \mathcal L(u,\lambda^+,\lambda^-).
+\]
 Since $H\succ0$, setting the gradient with respect to $u$
-to zero gives the unique minimizer $u=-H^{-1}r$.
-Substituting yields the dual problem
+to zero gives $Hu+r=0$. Thus the unique minimizer is
+$u=-H^{-1}r$. Substituting into the Lagrangian yields
+the dual problem
 \[
     \boxed{
     \max_{\lambda^+,\lambda^-\geq0}
     \left\{
         -\frac12r^\top H^{-1}r+c
-        -a\mathbf 1^\top(\lambda^++\lambda^-)
+        -a\mathbf1^\top(\lambda^++\lambda^-)
     \right\}.}
 \]
 The primal problem is convex and admits a global minimizer.
 Since $u=0$ satisfies all inequalities strictly, Slater's
-condition holds (Theorem 9.30). By Corollary 9.36,
+condition holds by Theorem 9.30. By Corollary 9.36,
 strong duality holds: the primal and dual optimal values
 coincide, and the KKT multipliers attain the dual optimum.
 
-\clearpage
+\medskip
 \noindent\textbf{Question 7.}
 
 Following Section 10.1 of the lecture notes, projected
-gradient descent (PGD) iterates
+gradient descent (PGD) consists of the iterations
 \[
     u^{(k+1)}
     =\operatorname{Proj}_S
     \bigl(u^{(k)}-\alpha\nabla f(u^{(k)})\bigr).
 \]
-The projection of $w$ onto $S$ minimizes
+The Euclidean projection of $w$ onto $S$ minimizes
 $\frac12\|u-w\|^2$ over $u\in S$. Since this problem
 separates across coordinates, its solution is
 \[
     [\operatorname{Proj}_S(w)]_i
     =\min\{a,\max\{-a,w_i\}\}.
 \]
-Thus the projection is inexpensive and can be implemented
+This operation is inexpensive and can be implemented
 using \texttt{numpy.clip}.
 
 Since $\nabla f(u)=Hu+q$, we have
 \[
     \|\nabla f(u)-\nabla f(v)\|
-    =\|H(u-v)\|\leq L\|u-v\|,
+    =\|H(u-v)\|
+    \leq L\|u-v\|,
     \qquad L=\lambda_{\max}(H).
 \]
 Hence the gradient is $L$-Lipschitz continuous, and we
@@ -227,11 +236,17 @@ choose the constant step size $\alpha=1/L$.
 Since $S$ is compact and $\alpha\in(0,2/L)$,
 Theorem 10.3 guarantees that every accumulation point
 of PGD is stationary. By Question 5, the stationary
-point is unique. Therefore, the entire sequence converges
-to the global minimizer $u^\star$.
+point is unique. Boundedness of the sequence and
+uniqueness of its accumulation point imply convergence
+of the entire sequence to the global minimizer $u^\star$.
 
-Furthermore, since $u^\star$ is a fixed point of PGD,
-the nonexpansiveness of the projection (Lemma 10.2) gives
+Furthermore, stationarity implies
+\[
+    u^\star=\operatorname{Proj}_S
+    (u^\star-\alpha\nabla f(u^\star)).
+\]
+Using the nonexpansiveness of the projection (Lemma 10.2),
+we obtain
 \[
 \begin{aligned}
     \|u^{(k+1)}-u^\star\|
@@ -239,58 +254,64 @@ the nonexpansiveness of the projection (Lemma 10.2) gives
     &\leq(1-\mu/L)\|u^{(k)}-u^\star\|,
 \end{aligned}
 \]
-where $\mu=\lambda_{\min}(H)>0$. Thus convergence
-is linear. For $T=10$, we obtain $\mu\approx0.3213$
-and $L\approx841.2501$. The large condition number
-$L/\mu\approx2619$ suggests potentially slow convergence.
+where $\mu=\lambda_{\min}(H)>0$. Thus PGD converges
+linearly to the unique minimizer.
 
-We initialize with $u^{(0)}=0$. Since the gradient need
-not vanish at a constrained minimizer, we use the projected
-gradient mapping
+For $T=10$, we obtain numerically $\mu\approx0.3213$
+and $L\approx841.2501$. The relatively large condition
+number $L/\mu\approx2619$ suggests that PGD may require
+many iterations to converge.
+
+We initialize with $u^{(0)}=0$, which is always feasible.
+Since the gradient need not vanish at a constrained
+minimizer, we use the projected gradient mapping
 \[
     G_\alpha(u)=
     \frac{u-\operatorname{Proj}_S(u-\alpha\nabla f(u))}
     {\alpha}.
 \]
-A feasible point is stationary exactly when $G_\alpha(u)=0$.
-We stop when $\|G_\alpha(u^{(k)})\|_\infty\leq10^{-6}$
+A feasible point is stationary if and only if
+$G_\alpha(u)=0$. We stop when
+$\|G_\alpha(u^{(k)})\|_\infty\leq10^{-6}$
 or after $20000$ iterations.
 
 \medskip
 \noindent\textbf{Question 8.}
 
-The function \texttt{mpcpgd(z\_current, T)} in
-\texttt{code/main.py} implements the algorithm above.
-Starting from $u^{(0)}=0$, it repeatedly computes
+The function \texttt{mpcpgd(z\_current,T)} in
+\texttt{code/main.py} implements the algorithm described
+in Question 7. Starting from $u^{(0)}=0$, it repeatedly
+computes
 \[
     u^{(k+1)}=\operatorname{clip}
     \bigl(u^{(k)}-\alpha(Hu^{(k)}+q),-a,a\bigr).
 \]
 The projection ensures feasibility at every iteration.
-As in Question 3, only the first two entries of the last
-iterate are returned. The matrices $A$, $C$, $H$ and
-the constant $L$ depend only on $T$ and can therefore
-be precomputed. Only $q$ changes with the current state.
+As in Question 3, only the first two entries of the
+last iterate are returned and applied to the robot.
 
-\clearpage
+The matrices $A$, $C$, $H$ and the Lipschitz constant
+$L$ depend only on $T$ and can therefore be precomputed
+and reused throughout the simulation. Only $q=A^\top Cz_t$
+changes with the current state.
+
+\medskip
 \noindent\textbf{Question 9.}
 
-We repeat the simulation of Question 4 with the constrained
-controller, using the same initial state, $T=10$,
-$\sigma=0.01$, random seed 329 and 200 time steps.
-The control bound is $u_{\max}=0.01$.
+We repeat the simulation of Question 4 using the
+constrained controller, with the same initial state
+$z_0=(1,0,0,0.25)$, prediction horizon $T=10$,
+noise level $\sigma=0.01$, random seed 329 and
+200 time steps. The control bound is $u_{\max}=0.01$.
 
-\begin{center}
-    \includegraphics[
-        width=0.85\textwidth,
-        height=0.36\textheight,
-        keepaspectratio
-    ]{hw3_mpc_comparison.png}
+The plots in \texttt{results/hw3\_mpc\_comparison.png}
+compare the position trajectories and state norms of
+the two controllers, and show the velocity and control
+components of the constrained system. These quantities
+allow us to assess convergence, overshooting, braking
+behavior and satisfaction of the control bounds.
 
-    {\small Figure 2: Comparison of unconstrained and
-    constrained MPC over 200 time steps.}
-\end{center}
-
+The numerical results are summarized below.
 \begin{center}
 \small
 \begin{tabular}{lcc}
@@ -298,7 +319,8 @@ The control bound is $u_{\max}=0.01$.
     Quantity & Unconstrained & Constrained\\
     \hline
     Maximum absolute control & 0.6180 & 0.0100\\
-    Mean $\|z_t\|$, $t=100,\ldots,200$ & 0.0285 & 1.0864\\
+    Mean $\|z_t\|$, $t=100,\ldots,200$
+        & 0.0285 & 1.0864\\
     Maximum $\|z_t\|$ & 1.2215 & 4.1488\\
     \hline
 \end{tabular}
@@ -307,37 +329,49 @@ The control bound is $u_{\max}=0.01$.
 Unlike the unconstrained controller, the constrained
 controller cannot immediately cancel the initial velocity.
 Without noise, stopping the second velocity component
-requires at least $0.25/0.01=25$ steps. Even with maximum
-deceleration, the displacement along the second axis is
+requires at least $0.25/0.01=25$ time steps. Even with
+maximum deceleration, the displacement along the second
+axis is
 \[
     \sum_{t=0}^{24}(0.25-0.01t)=3.25.
 \]
-This explains why the robot initially moves away from
-the origin. The short prediction horizon relative to
-the braking time may also explain the observed oscillations.
+This explains why the robot initially moves farther away
+from the origin. The relatively short prediction horizon
+compared to the braking time may also contribute to the
+observed oscillations.
 
-All controls satisfy the prescribed bounds, but the robot
-takes considerably longer to approach the origin.
-PGD satisfies the stopping criterion at every time step,
-requiring approximately $10382$ iterations on average.
-The constrained controller is more realistic, but the
-control bounds significantly limit its performance.
+All applied controls satisfy the prescribed bounds, but
+the robot takes considerably longer to approach the origin.
+In the reference simulation, PGD satisfies the stopping
+criterion at every time step, requiring approximately
+$10382$ iterations on average.
+
+Overall, the constrained controller is more realistic,
+but the small control bounds and short prediction horizon
+limit its performance. These observations are based on
+a single noise realization and do not establish general
+closed-loop stability.
 
 \medskip
 \noindent\textbf{Question 10.}
 
 This homework illustrates how continuous optimization
 can be applied to the control of a dynamical system.
-Strong convexity guarantees uniqueness, while the KKT
-conditions characterize constrained minimizers.
-PGD provides a simple way to maintain feasibility.
+Strong convexity guarantees uniqueness of the optimal
+control sequence, while the KKT conditions characterize
+constrained minimizers. Projected gradient descent
+provides a simple way to maintain feasibility.
 
-The simulations show that solving each optimization
-problem accurately does not necessarily ensure good
-closed-loop performance. Further investigations could
-include increasing the prediction horizon, warm-starting
-PGD with the previous control sequence, and considering
-different noise realizations to assess robustness.
+The numerical experiments show that solving each
+optimization problem accurately does not necessarily
+ensure good closed-loop performance or computational
+efficiency.
 
+If we had more time, we would investigate longer prediction
+horizons to better anticipate braking, warm-starting PGD
+using the previous control sequence to reduce computational
+cost, and different noise realizations to assess robustness.
+These extensions would help us understand the trade-off
+between control performance and computational cost.
 
 \end{document}
