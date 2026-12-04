@@ -119,9 +119,7 @@ from pathlib import Path
 from functools import lru_cache
 
 
-# ==========================================
-# Question 7: Projected gradient descent
-# ==========================================
+
 
 @lru_cache(maxsize=None)
 def pgd_matrices(T):
@@ -199,9 +197,6 @@ def mpcpgd(z_current, T, umax=0.01):
     return u[:2]
 
 
-# ==========================================
-# Question 9: Constrained simulation
-# ==========================================
 
 def simulate_pgd(T=10, sigma=0.01,
                  umax=0.01, steps=200, seed=329):
@@ -276,9 +271,7 @@ def simulate_free_comparison(T=10, sigma=0.01,
     return Z, U
 
 
-# ==========================================
-# Question 9: Generate comparison plots
-# ==========================================
+
 
 def plot_pgd_results(Z_free, U_free, Z_pgd, U_pgd,
                      umax=0.01):
